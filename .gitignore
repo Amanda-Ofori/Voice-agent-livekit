@@ -1,0 +1,62 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Build and distribution
+build/
+dist/
+*.egg-info/
+
+# Node.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+
+# Model weights and large files
+*.pth
+*.pt
+*.onnx
+*.safetensors
+*.h5
+*.ckpt
+
+# Temporary files
+tmp/
+temp/
+.cache/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+#others
+uv.lock
+pyproject.toml
