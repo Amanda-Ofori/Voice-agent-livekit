@@ -60,3 +60,14 @@ htmlcov/
 #others
 uv.lock
 pyproject.toml
+requirements-local.txt
+run_agent.py
+agent_local.py
+# Local metrics database (contains call transcripts)
+data/
+
+# Local mode downloads (LiveKit server binary, voice and speech models)
+local/bin/
+local/models/
+local/
+

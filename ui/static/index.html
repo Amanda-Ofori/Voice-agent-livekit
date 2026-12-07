@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Agent Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span>Voice Agent Studio <span class="mode-badge" id="mode-badge" hidden></span></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-view="talk">Talk</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="metrics">Metrics</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= TALK ================= -->
+    <section class="view talk" id="view-talk">
+      <div class="card stage">
+        <div class="face-wrap">
+          <svg id="face" data-state="disconnected" viewBox="0 0 300 320" role="img" aria-label="Voice agent face">
+            <circle id="halo" cx="150" cy="178" r="124" fill="none" stroke="var(--halo)" stroke-width="5" opacity="0"/>
+
+            <g id="head">
+              <!-- head -->
+              <circle cx="150" cy="178" r="112" fill="var(--face)" stroke="var(--face-line)" stroke-width="2"/>
+              <path d="M 62 230 A 112 112 0 0 0 238 230" fill="none" stroke="var(--face-shade)" stroke-width="10" stroke-linecap="round" opacity="0.6"/>
+
+              <!-- safety helmet -->
+              <path d="M 52 128 A 98 90 0 0 1 248 128 Z" fill="var(--helmet)"/>
+              <rect x="138" y="40" width="24" height="88" rx="8" fill="var(--helmet-shade)" opacity="0.55"/>
+              <rect x="34" y="120" width="232" height="17" rx="8.5" fill="var(--helmet-shade)"/>
+
+              <!-- brows -->
+              <g class="brows">
+                <path d="M 90 156 q 20 -9 40 0" fill="none" stroke="var(--brow)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 170 156 q 20 -9 40 0" fill="none" stroke="var(--brow)" stroke-width="5" stroke-linecap="round"/>
+              </g>
+
+              <!-- eyes -->
+              <g transform="translate(110 186)">
+                <g class="eye-lid">
+                  <ellipse rx="20" ry="23" fill="var(--eye)" stroke="var(--face-line)" stroke-width="1.5"/>
+                  <g class="pupil"><circle r="9.5" fill="var(--pupil)"/><circle cx="3.5" cy="-3.5" r="3" fill="#fff"/></g>
+                </g>
+              </g>
+              <g transform="translate(190 186)">
+                <g class="eye-lid">
+                  <ellipse rx="20" ry="23" fill="var(--eye)" stroke="var(--face-line)" stroke-width="1.5"/>
+                  <g class="pupil"><circle r="9.5" fill="var(--pupil)"/><circle cx="3.5" cy="-3.5" r="3" fill="#fff"/></g>
+                </g>
+              </g>
+
+              <!-- cheeks -->
+              <ellipse cx="78" cy="222" rx="15" ry="8" fill="var(--cheek)" opacity="0.35"/>
+              <ellipse cx="222" cy="222" rx="15" ry="8" fill="var(--cheek)" opacity="0.35"/>
+
+              <!-- mouth: audio bars are drawn here by app.js -->
+              <g id="mouth" transform="translate(150 246)"></g>
+            </g>
+
+            <!-- thinking bubble -->
+            <g class="thought">
+              <circle cx="232" cy="92" r="4" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <circle cx="244" cy="76" r="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <ellipse cx="270" cy="50" rx="30" ry="19" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+              <g class="dots" fill="var(--text-2)">
+                <circle cx="258" cy="50" r="4"/><circle cx="270" cy="50" r="4"/><circle cx="282" cy="50" r="4"/>
+              </g>
+            </g>
+
+            <!-- asleep -->
+            <g class="zzz" fill="var(--text-3)" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">
+              <text x="244" y="98" font-size="18">z</text>
+              <text x="258" y="78" font-size="14">z</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="status-pill" id="status" data-state="disconnected"><span class="dot"></span><span id="status-text">Offline</span></div>
+        <div class="controls">
+          <button class="btn primary" id="btn-start">Start call</button>
+          <button class="btn" id="btn-mute" hidden>Mute mic</button>
+          <button class="btn danger" id="btn-end" hidden>End call</button>
+        </div>
+        <div class="mic-settings">
+          <label class="field">Microphone
+            <select id="mic-select"><option value="">Default microphone</option></select>
+          </label>
+          <label class="check" title="The browser's built-in noise suppression and auto volume">
+            <input type="checkbox" id="browser-ns" checked> Browser noise filter
+          </label>
+        </div>
+        <p class="hint" id="mic-note" hidden></p>
+        <p class="hint" id="hint">Make sure the agent is running with <code class="agent-cmd">python run_agent.py dev</code>, then start a call.</p>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <h2>Conversation</h2>
+          <p class="sub">Live transcript of this call</p>
+          <div class="transcript" id="transcript"><p class="empty">Nothing said yet.</p></div>
+        </div>
+        <div class="card">
+          <h2>This call's latency</h2>
+          <p class="sub">One row per agent reply, newest first</p>
+          <div class="legend" id="live-legend"></div>
+          <div class="live-turns" id="live-turns"><p class="empty">Replies will appear here as you talk.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= METRICS ================= -->
+    <section class="view" id="view-metrics" hidden>
+      <div class="filters">
+        <label class="field">Model setup (STT · LLM · TTS)
+          <select id="f-setup"><option value="">All setups</option></select>
+        </label>
+        <label class="field">Turns
+          <select id="f-limit">
+            <option value="25">Last 25</option>
+            <option value="50" selected>Last 50</option>
+            <option value="200">Last 200</option>
+            <option value="0">All</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <span class="updated" id="updated"></span>
+      </div>
+
+      <div id="metrics-empty" class="card empty-state" hidden>
+        <h3>No turns recorded yet</h3>
+        <p>Start the agent with <code class="agent-cmd">python run_agent.py dev</code>, have a conversation on the Talk tab (or any LiveKit client), and the numbers show up here.</p>
+      </div>
+
+      <div id="metrics-body">
+        <div class="kpis" id="kpis"></div>
+
+        <div class="card chart-card">
+          <h2>Where each reply's delay went</h2>
+          <p class="sub">Bars: time spent in each stage. Line: total delay you actually heard (e2e). A big gap between the bar and the line means time spent waiting outside these stages. With preemptive generation on, stages can overlap, so bars may be taller than the line.</p>
+          <div class="legend" id="chart-legend"></div>
+          <div class="chart-box"><canvas id="chart" aria-label="Per-turn latency breakdown"></canvas></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Compare model setups</h2>
+            <p class="sub">Medians per STT · LLM · TTS combination, across every recorded turn. Lower is better.</p>
+            <div class="table-wrap"><table id="setups"></table></div>
+          </div>
+          <div class="card">
+            <h2>Recent turns</h2>
+            <p class="sub">The numbers behind the chart, newest first</p>
+            <div class="table-wrap"><table id="recent"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.24.1/dist/livekit-client.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

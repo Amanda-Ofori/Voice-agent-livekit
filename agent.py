@@ -55,7 +55,7 @@ async def entrypoint(ctx: JobContext):
         # TTS with fallback: Cartesia primary, Inworld backup
         tts=tts.FallbackAdapter(
             [
-                inference.TTS.from_model_string("assemblyai/assemblyai-tts-1:32f5625f-8c49-56b8-9e27-747fc861db73"),
+                inference.TTS.from_model_string("google/gemini-3.8-flash-lite-tts:Achird"),
                 inference.TTS.from_model_string("inworld/inworld-tts-1"),
             ]
         ),
